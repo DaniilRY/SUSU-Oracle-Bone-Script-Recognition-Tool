@@ -10,6 +10,12 @@
     <!-- заголовок -->
     <h3>Добро пожаловать в программу распознавания древнекитайских иероглифов Цзягувэнь!</h3>
 
+    <div style="background: #f8f9fa; border-left: 4px solid #0d6efd; padding: 15px 20px; margin-bottom: 25px; text-align: justify; border-radius: 0 4px 4px 0;">
+        <strong>SUSU Oracle Bone Script Recognition Tool</strong> – дополнительный инструмент для экспертов-синологов. 
+        Принимая на вход изображения костей с древними надписями (цзягувэнь), программа распознаёт иероглифы 
+        и преобразует их в современный вид для последующего анализа и перевода.
+    </div>
+
     <form method="POST" enctype="multipart/form-data">
 
         <!-- выбор модели -->
@@ -44,5 +50,34 @@
         </div>
 
     </form>
+
+    <div style="margin-top: 40px; text-align: justify; background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 6px;">
+        <h4 style="margin-top: 0; border-bottom: 2px solid #0d6efd; padding-bottom: 10px; display: inline-block;">
+            📋 Справка
+        </h4>
+        
+        <ul style="padding-left: 20px; line-height: 1.6;">
+            <li>
+                <strong>Выбор модели</strong><br>
+                Выберите модель распознавания из выпадающего списка (рекомендуется <em>ResNet101</em>). 
+                Если результат Вас не устраивает, можно выбрать другие варианты.
+            </li>
+            <li>
+                <strong>Сегментация</strong><br>
+                Оставьте галочку, если на изображении несколько иероглифов – программа автоматически разделит их перед распознаванием. 
+                Снимите галочку для одиночных символов.
+            </li>
+            <li>
+                <strong>Загрузка файла</strong><br>
+                Нажмите «Выберите файл» или перетащите изображение в указанную область. 
+                Поддерживаемые форматы: PNG, JPG, JPEG. Программа автоматически подгоняет размер изображения под вход модели.
+            </li>
+            <li>
+                <strong>Распознавание</strong><br>
+                Нажмите кнопку «Начать распознавание» чтобы начать работу программы.
+            </li>
+        </ul>
+    </div>
+
 </div>
 {% endblock %}
