@@ -1,27 +1,21 @@
 {% extends "base.html" %}
 
-{% block title %}
-Главная страница
-{% endblock %}
+{% block title %}Главная страница{% endblock %}
 
 {% block content %}
-<div class="wr" style="max-width: 1000px; margin: 0 auto; text-align: center;">
+<div class="wr">
+    <h3>Добро пожаловать!</h3>
 
-    <!-- заголовок -->
-    <h3>Добро пожаловать в программу распознавания древнекитайских иероглифов Цзягувэнь!</h3>
-
-    <div style="background: #f8f9fa; border-left: 4px solid #0d6efd; padding: 15px 20px; margin-bottom: 25px; text-align: justify; border-radius: 0 4px 4px 0;">
-        <strong>SUSU Oracle Bone Script Recognition Tool</strong> – дополнительный инструмент для экспертов-синологов. 
+    <div class="info-box">
+        <strong>SUSU Oracle Bone Script Recognition Tool</strong> – инструмент распознавания древнекитайских иероглифов для экспертов-синологов. 
         Принимая на вход изображения костей с древними надписями (цзягувэнь), программа распознаёт иероглифы 
         и преобразует их в современный вид для последующего анализа и перевода.
     </div>
 
     <form method="POST" enctype="multipart/form-data">
-
-        <!-- выбор модели -->
-        <div style="margin-top: 20px;">
-            <label>Модель распознавания:</label>
-            <select name="model">
+        <div class="form-section">
+            <label class="form-label">Модель распознавания:</label>
+            <select name="model" class="form-control">
                 <option value="resnet101" selected>ResNet101</option>
                 <option value="densenet121">DenseNet121</option>
                 <option value="resnet50">ResNet50</option>
@@ -32,52 +26,36 @@
             </select>
         </div>
 
-        <!-- чекбокс сегментации -->
-        <div style="margin-top: 15px;">
+        <div class="checkbox-group">
             <label>Требуется ли сегментация?</label>
             <input type="checkbox" name="segmentation" checked>
         </div>
 
-        <!-- загрузка файла -->
-        <div style="margin-top: 20px; border: 1px solid #ccc; padding: 20px;">
+        <div class="upload-zone">
             <input type="file" name="image" accept=".png,.jpg,image/png,image/jpeg">
             <p>Или перетащите файл сюда</p>
         </div>
 
-        <!-- кнопка -->
-        <div style="margin-top: 20px;">
-            <button type="submit">Начать распознавание</button>
+        <div class="action-buttons">
+            <button type="submit" class="btn">Начать распознавание</button>
         </div>
-
     </form>
 
-    <div style="margin-top: 40px; text-align: justify; background: #fff; border: 1px solid #e0e0e0; padding: 20px; border-radius: 6px;">
-        <h4 style="margin-top: 0; border-bottom: 2px solid #0d6efd; padding-bottom: 10px; display: inline-block;">
-            📋 Справка
-        </h4>
-        
-        <ul style="padding-left: 20px; line-height: 1.6;">
-            <li>
-                <strong>Выбор модели</strong><br>
-                Выберите модель распознавания из выпадающего списка (рекомендуется <em>ResNet101</em>). 
-                Если результат Вас не устраивает, можно выбрать другие варианты.
-            </li>
-            <li>
-                <strong>Сегментация</strong><br>
+    <div class="help-section">
+        <h4><strong>📋 Справка</strong></h4>
+        <ul>
+            <li><strong>Выбор модели</strong><br>
+                Выберите модель распознавания из выпадающего списка (рекомендуется ResNet101). 
+                Если результат Вас не устраивает, можно выбрать другие варианты.</li>
+            <li><strong>Сегментация</strong><br>
                 Оставьте галочку, если на изображении несколько иероглифов – программа автоматически разделит их перед распознаванием. 
-                Снимите галочку для одиночных символов.
-            </li>
-            <li>
-                <strong>Загрузка файла</strong><br>
+                Снимите галочку для одиночных символов.</li>
+            <li><strong>Загрузка файла</strong><br>
                 Нажмите «Выберите файл» или перетащите изображение в указанную область. 
-                Поддерживаемые форматы: PNG, JPG, JPEG. Программа автоматически подгоняет размер изображения под вход модели.
-            </li>
-            <li>
-                <strong>Распознавание</strong><br>
-                Нажмите кнопку «Начать распознавание» чтобы начать работу программы.
-            </li>
+                Поддерживаемые форматы: PNG, JPG, JPEG.</li>
+            <li><strong>Распознавание</strong><br>
+                Нажмите кнопку «Начать распознавание» чтобы начать работу программы.</li>
         </ul>
     </div>
-
 </div>
 {% endblock %}

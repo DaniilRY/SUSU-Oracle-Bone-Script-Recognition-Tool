@@ -1,6 +1,3 @@
-from ast import mod
-
-from numpy import character
 import torch
 from flask import Flask, render_template, request, send_from_directory
 import cv2
