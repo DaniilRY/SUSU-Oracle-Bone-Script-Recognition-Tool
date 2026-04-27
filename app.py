@@ -6,10 +6,11 @@ from flask import Flask, render_template, request, send_from_directory
 import cv2
 import os
 from datetime import datetime
+from PIL import Image
 
 # пользовательские модули
 from utils.model_loader import get_model
-from utils.tools import recognize_image
+from utils.tools import recognize_image, get_image_size
 from utils.segmentation import crop_from_file, do_presegmentation
 
 # инициализация Flask приложения
@@ -72,6 +73,12 @@ MODELS = {
     }
 }
 
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 # маршрут для главной страницы, который обрабатывает как GET, так и POST запросы
 @app.route('/', methods=["GET", "POST"])
 def index():
@@ -83,7 +90,7 @@ def index():
         segmentation = request.form.get('segmentation') == 'on'
         file = request.files.get('image')
 
-        if file:
+        if file and allowed_file(file.filename):
             global date, folder_name
             date=datetime.now().strftime("%d.%m.%Y %H:%M")
             folder_name = f"{datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -95,9 +102,13 @@ def index():
             # загрузка конфигурации модели из словаря MODELS по выбранному имени модели
             config = MODELS[model_name]
 
+            # отключение сегментации для изображений с маленьким размером
+            file_w, file_h = get_image_size(Image.open(filepath))
+            if file_w < 150 or file_h < 150:
+                segmentation = False
+
             # если сегментация включена, выполняем предварительную сегментацию и отображаем ее на странице segmentation_preview.html,
             # иначе загружаем модель и выполняем распознавание изображения, отображая результат на странице result.html
-            
             if segmentation:
                 # выполнение предварительной сегментации с помощью функции do_presegmentation
                 raw_file = do_presegmentation(f"{UPLOADS}/{folder_name}", file.filename)
@@ -122,7 +133,7 @@ def index():
                 return render_template('result.html', results=RESULTS, date=date, model_name=model_name, file_name=file.filename, segmentation=False)
 
         # логирование информации о загруженной модели, сегментации и файле для отладки
-        print(f'Model: {model_name}, Segmentation: {segmentation}, File: {file.filename if file else "No file uploaded"}')
+        print(f'Model: {model_name}, Segmentation: {segmentation}, File: {file.filename if file and allowed_file(file.filename) else "No file uploaded"}')
     
     else:
         RESULTS = [] # очистка результатов при загрузке страницы, чтобы не сохранять результаты между сессиями
@@ -184,6 +195,18 @@ def segmentation_preview():
                 device=device
             )
             RESULTS.append(result)
+        
+        # если таблица координат пустая, то распознаем изображение целиком
+        if len(characters_coords) == 0:
+                crop_file = img_path
+                result = recognize_image(
+                    model=model,
+                    config=config,
+                    image_path=crop_file,
+                    labels=LABELS,
+                    device=device
+                )
+                RESULTS.append(result)
 
         return render_template('result.html', results=RESULTS, date=date, model_name=model_name, file_name=filename, segmentation=True, file_path = file_path, characters_coords=characters_coords)
 

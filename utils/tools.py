@@ -17,6 +17,10 @@ class LightEnhance:
 
         return img
 
+def get_image_size(img):
+    w, h = img.size
+    return w, h
+
 # класс для форматирования изображения в квадрат
 class PadToSquare:
     def __call__(self, img):
