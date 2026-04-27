@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Предпросмотр сегментации{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 30px;">
+    <h2>Предпросмотр сегментации</h2>
+    <p>Проверьте выделенные квадраты и нажмите "Далее" для распознавания.</p>
+
+    <div style="text-align: center; margin-bottom: 20px;">
+        <a href="/" class="btn btn-outline" style="margin-right: 10px;">Назад</a>
+
+        <form method="post" action="{{ url_for('segmentation_preview') }}" style="display: inline;">
+            <input type="hidden" name="folder" value="{{ folder }}">
+            <input type="hidden" name="filename" value="{{ filename }}">
+            <button type="submit" class="btn">Далее</button>
+        </form>
+    </div>
+
+    <!-- предпросмотр изображения -->
+    <div style="margin: 20px auto; max-width: 800px;">
+        <img src="{{ url_for('uploaded_file', filename=image_path) }}"
+             alt="Segmentation Preview" 
+             style="width: 100%; border: 1px solid #4CAF50; border-radius: 8px;">
+    </div>
+
+    <!-- кнопки назад и далее-->
+    <div style="margin-top: 20px;">
+        <a href="/" class="btn btn-outline" style="margin-right: 10px;">Назад</a>
+
+        <form method="post" action="{{ url_for('segmentation_preview') }}" style="display: inline;">
+            <input type="hidden" name="folder" value="{{ folder }}">
+            <input type="hidden" name="filename" value="{{ filename }}">
+            <button type="submit" class="btn">Далее</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

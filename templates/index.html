@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}
+Главная страница
+{% endblock %}
+
+{% block content %}
+<div class="wr" style="max-width: 1000px; margin: 0 auto; text-align: center;">
+
+    <!-- заголовок -->
+    <h3>Добро пожаловать в программу распознавания древнекитайских иероглифов Цзягувэнь!</h3>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <!-- выбор модели -->
+        <div style="margin-top: 20px;">
+            <label>Модель распознавания:</label>
+            <select name="model">
+                <option value="resnet101" selected>ResNet101</option>
+                <option value="densenet121">DenseNet121</option>
+                <option value="resnet50">ResNet50</option>
+                <option value="efficientnet_b4">EfficientNet-B4</option>
+                <option value="efficientnet_b6">EfficientNet-B6 (Плохо)</option>
+                <option value="efficientnet_b0">EfficientNet-B0 (Плохо)</option>
+                <option value="mobilenet_v2">MobileNet-V2 (Плохо)</option>
+            </select>
+        </div>
+
+        <!-- чекбокс сегментации -->
+        <div style="margin-top: 15px;">
+            <label>Требуется ли сегментация?</label>
+            <input type="checkbox" name="segmentation" checked>
+        </div>
+
+        <!-- загрузка файла -->
+        <div style="margin-top: 20px; border: 1px solid #ccc; padding: 20px;">
+            <input type="file" name="image">
+            <p>Или перетащите файл сюда</p>
+        </div>
+
+        <!-- кнопка -->
+        <div style="margin-top: 20px;">
+            <button type="submit">Начать распознавание</button>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

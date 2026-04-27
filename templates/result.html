@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Результаты распознавания{% endblock %}
+
+{% block content %}
+
+<div style="text-align: center; margin-bottom: 30px;">
+    <h2>Результат(ы) распознавания древнекитайских иероглифов</h2>
+    <h4>Модель: {{ model_name }}<h4>
+    <h4>Файл: {{ file_name }}<h4>
+    <h4>Дата: {{ date }}</h4>
+</div>
+
+<div style="text-align: center; margin-bottom: 20px;">
+    <a href="/" class="btn btn-outline">На главную</a>
+    <button onclick="window.print()" class="btn">Сохранить в PDF</button>
+</div>
+
+{% for item in results %}
+<div style="display: flex; margin-bottom: 30px; border: 1px solid #ccc; border-radius: 10px; padding: 20px; max-width: 1000px; margin-left: auto; margin-right: auto;">
+
+    <!-- левая часть: изображение -->
+    <div style="flex: 1; text-align: center; padding-top: 5px;">
+        <h4 style="padding-bottom: 5px;">Входное изображение</h4>
+        <img src="/{{ item[0].image_path}}"
+             alt="image" 
+             style="width: 256px; height: 256px; border: 1px solid #4CAF50;">
+    </div>
+
+    <!-- правая часть: предсказания -->
+    <div style="flex: 2; padding-left: 20px; padding-top: 5px; padding-right: 20px;">
+        <h4 style="text-align: center;">Вероятное значение: {{ item[0].character }}</h4>
+
+        <h5 style="text-align: center; font-size: 14pt;  padding-top: 5px;">ТОП-3 предсказаний</h5>
+        {% for pred in item %}
+        <strong style="font-size: 14pt;">{{ pred.character }} (ID: {{ pred.code }})</strong>
+        <div style="background: #eee; border-radius: 5px; overflow: hidden; margin-top: 3px;">
+            {% set prob_percent = (pred.probability * 100) | round(2) %}
+            {% set color = "#4CAF50" %} {# зелёный по умолчанию #}
+            {% set text_color = "white" %}
+            {% if prob_percent < 40 %}
+                {% set color = "#f44336" %}  {# красный #}
+                {% set text_color = "black" %}
+            {% elif prob_percent < 70 %}
+                {% set color = "#FF9800" %}  {# оранжевый #}
+                {% set text_color = "black" %}
+            {% endif %}
+            <div style="
+                width: {{ prob_percent }}%;
+                background: {{ color }};
+                color: {{ text_color }};
+                padding: 5px;
+                text-align: right;
+                font-weight: bold;
+            ">
+                {{ prob_percent }}%
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endfor %}
+
+{% if segmentation and characters_coords %}
+
+<div style="text-align: center; margin-bottom: 20px;">
+    <h4>Результаты распознавания на оригинальном изображении</h4>
+</div>
+
+<!-- Внешняя карточка: центрируется, ограничивает ширину -->
+<div style="max-width: 1000px; margin: 0 auto; padding: 15px; border: 1px solid #ccc; border-radius: 10px; background: #f9f9f9;">
+    
+    <!-- Внутренний контейнер: ТОЧНО совпадает с шириной растянутой картинки -->
+    <div id="seg-container" style="position: relative; width: 100%;">
+        <img id="seg-img" src="/{{ file_path }}/segmentation_preview_{{ file_name }}" 
+             alt="Segmentation" 
+             style="width: 100%; height: auto; display: block;">
+        
+        {% for c in characters_coords %}
+        <div class="coord-overlay" 
+             data-x="{{ c.x }}" data-y="{{ c.y }}" data-w="{{ c.w }}" data-h="{{ c.h }}"
+             style="position: absolute; 
+                    border: 2px solid #4CAF50; 
+                    background: rgba(255,255,255,0.9); 
+                    color: #000; 
+                    font-weight: bold; 
+                    display: flex; align-items: center; justify-content: center; 
+                    box-sizing: border-box; z-index: 10; 
+                    font-size: 18px; 
+                    border-radius: 4px; padding: 4px;
+                    user-select: text; cursor: text;">
+            
+            {% if c.idx - 1 < results|length %}
+                {{ results[c.idx - 1][0].character[0] }}
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function scaleOverlay() {
+    const img = document.getElementById('seg-img');
+    if (!img || !img.naturalWidth) return;
+    
+    const scale = img.clientWidth / img.naturalWidth;
+    document.querySelectorAll('.coord-overlay').forEach(el => {
+        el.style.left   = (parseFloat(el.dataset.x) * scale) + 'px';
+        el.style.top    = (parseFloat(el.dataset.y) * scale) + 'px';
+        el.style.width  = (parseFloat(el.dataset.w) * scale) + 'px';
+        el.style.height = (parseFloat(el.dataset.h) * scale) + 'px';
+        
+        // Опционально: масштабировать шрифт пропорционально картинке
+        el.style.fontSize = Math.max(12, 16 * scale) + 'px';
+    });
+}
+
+window.addEventListener('load', scaleOverlay);
+window.addEventListener('resize', scaleOverlay);
+</script>
+{% endif %}
+
+<div style="text-align: center; margin-bottom: 30px; margin-top: 10px;">
+    <a href="/" class="btn btn-outline">На главную</a>
+    <button onclick="window.print()" class="btn">Сохранить в PDF</button>
+</div>
+
+{% endblock %}
