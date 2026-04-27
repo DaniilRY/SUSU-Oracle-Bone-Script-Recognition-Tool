@@ -10,8 +10,8 @@
 </div>
 
 <div class="action-buttons">
-    <a href="/" class="btn btn-outline">На главную</a>
-    <!-- <button onclick="window.print()" class="btn">Сохранить в PDF</button> -->
+    <a href="/" class="btn btn-outline">Вернуться на главную</a>
+    <button onclick="window.print()" class="btn">Отправить на печать (PDF)</button>
 </div>
 
 {% for item in results %}
@@ -39,6 +39,9 @@
                 </div>
             </div>
         </div>
+        <div class="probability-text-print">
+                {{ pred.character }} – {{ prob_percent }}%
+        </div>
         {% endfor %}
     </div>
 </div>
@@ -49,45 +52,125 @@
     <h2 class="page-title">Результаты распознавания на оригинальном изображении</h2>
 </div>
 
-<div class="seg-container">
-    <img id="seg-img" class="seg-image" src="/{{ file_path }}/{{ file_name }}" alt="Segmentation">
-    
-    {% for c in characters_coords %}
-    <div class="coord-overlay" 
-         data-x="{{ c.x }}" data-y="{{ c.y }}" data-w="{{ c.w }}" data-h="{{ c.h }}">
-        {% if c.idx - 1 < results|length %}
-            {{ results[c.idx - 1][0].character[0] }}
-        {% endif %}
+<div class="seg-center-wrap">
+    <div class="seg-wrapper">
+        <img id="seg-img" class="seg-image" src="/{{ file_path }}/{{ file_name }}" alt="Segmentation">
+        
+        {% for c in characters_coords %}
+        <!-- data-x="{{ c.x }}" data-y="{{ c.y }}" data-w="{{ c.w }}" data-h="{{ c.h }}" -->
+        <div class="coord-overlay" 
+            style="left: {{ c.x+2.5 }}px; top: {{ c.y+3 }}px; width: {{ c.w }}px; height: {{ c.h }}px;">
+            {% if c.idx - 1 < results|length %}
+                {{ results[c.idx - 1][0].character[0] }}
+            {% endif %}
+        </div>
+        {% endfor %}
     </div>
-    {% endfor %}
 </div>
 
 <script>
-    function scaleOverlay() {
+    function applyScale() {
         const img = document.getElementById('seg-img');
-        if (!img || !img.naturalWidth) return;
-        
+        const wrapper = document.querySelector('.seg-wrapper');
+        if (!img || !wrapper || !img.naturalWidth) return;
+
         const scale = img.clientWidth / img.naturalWidth;
-        
-        const offsetX = img.offsetLeft;
-        const offsetY = img.offsetTop;
-        
-        document.querySelectorAll('.coord-overlay').forEach(el => {
-            el.style.left   = (parseFloat(el.dataset.x) * scale + offsetX) + 'px';
-            el.style.top    = (parseFloat(el.dataset.y) * scale + offsetY) + 'px';
-            el.style.width  = (parseFloat(el.dataset.w) * scale) + 'px';
-            el.style.height = (parseFloat(el.dataset.h) * scale) + 'px';
-            el.style.fontSize = Math.max(12, 14 * scale) + 'px';
-        });
+        wrapper.style.transform = `scale(${scale})`;
     }
 
-    window.addEventListener('load', scaleOverlay);
-    window.addEventListener('resize', scaleOverlay);
+    window.addEventListener('load', applyScale);
+    window.addEventListener('resize', applyScale);
+    window.addEventListener('beforeprint', () => setTimeout(applyScale, 50));
 </script>
 
 <div class="action-buttons">
-    <a href="/" class="btn btn-outline">На главную</a>
-    <!-- <button onclick="window.print()" class="btn">Сохранить в PDF</button> -->
+    <a href="/" class="btn btn-outline">Вернуться на главную</a>
+    <button onclick="window.print()" class="btn">Отправить на печать (PDF)</button>
 </div>
 {% endif %}
+
+<style>
+@media print {
+    /* настройки листа и базовые отступы */
+    @page { size: A4; margin: 1.2cm; }
+    body, .wr { 
+        font-size: 16px !important; 
+        padding: 0 !important; 
+        margin: 0 !important; 
+        width: 100% !important; 
+    }
+
+    /* заголовки и подзаголовки */
+    .page-title { font-size: 14pt !important; margin: 0 0 6px !important; }
+    .page-subtitle { font-size: 8pt !important; margin: 0 !important; }
+    p, h2, h4, h5 { margin: 4px 0 !important; font-size: 16px !important; }
+
+    /* скрываем кнопки */
+    .action-buttons { display: none !important; }
+
+    /* карточки: сохраняем flex, но сжимаем */
+    .result-card {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 8px !important;
+        padding: 8px !important;
+        margin-bottom: 10px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        border: 1px solid #ccc !important;
+        background: #fff !important;
+    }
+    .result-card-image, .result-card-predictions {
+        flex: 1 1 240px !important;
+        margin: 0 !important;
+        padding: 4px !important;
+    }
+
+    /* ограничиваем высоту изображений */
+    .result-image, .seg-image {
+        max-height: 44cm !important;
+        width: auto !important;
+        height: auto !important;
+        display: block;
+        margin: 0 auto;
+    }
+
+    /* отключаем прогресс-бары */
+    .prediction-item { display: none !important;}
+    .probability-bar { display: none !important; }
+    .probability-text-print 
+    { 
+        display: block !important;
+        font-size: 16px !important;
+        color: #333 !important;
+        margin: 3px 0 !important;
+        font-weight: 500;
+    }
+    .probability-fill { font-size: 7pt !important; line-height: 10px !important; }
+    .prediction-item { margin-bottom: 4px !important; }
+
+    /* сегментация и оверлеи */
+
+    .seg-wrapper { 
+        border: 1px solid #000 !important; 
+        padding: 2px !important; 
+        transform-origin: top left !important;
+    }
+
+    .coord-overlay {
+        display: block !important;
+        position: absolute !important;
+        background: rgba(255, 255, 255, 0.8) !important;
+        border: 1px solid #000 !important;
+        text-align: center;
+        padding: 2px;
+        font-size: 12px;
+        overflow: hidden;
+        box-sizing: border-box;
+        /* Цвета и фоны для печати */
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+    }
+}
+</style>
 {% endblock %}

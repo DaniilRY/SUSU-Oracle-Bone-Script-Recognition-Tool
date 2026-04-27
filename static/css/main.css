@@ -331,7 +331,7 @@ canvas {
 }
 
 .prediction-item {
-    margin-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-xs);
 }
 
 .prediction-title {
@@ -352,26 +352,34 @@ canvas {
     padding: 4px 8px;
     text-align: right;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.2;
     transition: width 0.3s ease;
 }
+
+.probability-text-print { display: none; }
 
 .probability-fill.high { background: #4CAF50; color: white; }
 .probability-fill.medium { background: #FF9800; color: black; }
 .probability-fill.low { background: #f44336; color: black; }
 
 /* SEGMENTATION OVERLAY */
-.seg-container {
+.seg-center-wrap {
+    text-align: center;
+    page-break-inside: avoid;
+}
+
+.seg-wrapper {
     position: relative;
-    width: 100%;
-    max-width: 800px;
-    margin: 0 auto;
-    padding: var(--spacing-md);
+    display: inline-block;
+    transform-origin: top left;
     border: 1px solid #ccc;
     border-radius: var(--radius-md);
-    background: #f9f9f9;
-    overflow: hidden;
+    padding: 4px;
+    background: #fff;
+    box-sizing: border-box;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
 }
 
 .seg-image {
@@ -392,7 +400,7 @@ canvas {
     justify-content: center;
     box-sizing: border-box;
     z-index: 10;
-    font-size: 14px;
+    font-size: 16px !important;
     border-radius: var(--radius-sm);
     padding: 2px;
     user-select: text;
