@@ -1,4 +1,8 @@
-models
-uploads
+models/densenet121.pth
+models/efficientnet_b0.pth
+models/efficientnet_b6.pth
+models/mobilenet_v2.pth
+models/resnet50.pth
+models/resnet101.pth
 utils/__pycache__
 .vscode
